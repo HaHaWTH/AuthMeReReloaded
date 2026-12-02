@@ -109,6 +109,10 @@ public final class DatabaseSettings implements SettingsHolder {
     public static final Property<String> MYSQL_COL_TOTP_KEY =
         newProperty("DataSource.mySQLtotpKey", "totp");
 
+    @Comment("Column for storing the bound OAuth account id. Empty until the player binds one.")
+    public static final Property<String> MYSQL_COL_OAUTH =
+        newProperty("DataSource.mySQLColumnOauth", "oauth");
+
     @Comment("Column for storing the player's last IP")
     public static final Property<String> MYSQL_COL_LAST_IP =
         newProperty("DataSource.mySQLColumnIp", "ip");

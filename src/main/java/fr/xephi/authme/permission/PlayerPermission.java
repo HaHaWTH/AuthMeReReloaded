@@ -83,7 +83,17 @@ public enum PlayerPermission implements PermissionNode {
     /**
      * Permission to disable two-factor authentication.
      */
-    DISABLE_TWO_FACTOR_AUTH("authme.player.totpremove");
+    DISABLE_TWO_FACTOR_AUTH("authme.player.totpremove"),
+
+    /**
+     * Permission to bind an OAuth account.
+     */
+    BIND_OAUTH("authme.player.oauthbind"),
+
+    /**
+     * Permission to remove the player's own OAuth binding.
+     */
+    UNBIND_OAUTH("authme.player.oauthunbind");
 
     /**
      * The permission node.

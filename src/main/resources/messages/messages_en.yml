@@ -171,3 +171,24 @@ login_location_fix:
 # 3rd party features: Double Login Fix
 double_login_fix:
   fix_message: '&cYou have been disconnected due to doubled login.'
+
+# Optional OAuth login
+oauth:
+  disabled: '&cOAuth login is disabled.'
+  not_configured: '&cOAuth login is not ready. Please contact an administrator.'
+  not_bound: '&cThis account is not bound to OAuth. Use /login <password>.'
+  already_bound: '&cThis account is already bound to %provider. Log in with OAuth, not a password.'
+  use_oauth: '&cThis account is bound to %provider. Use /login or /oauth login, without a password.'
+  open_link: '&aOpen this link in your browser to continue with %provider: %url'
+  bind_success: '&aBound to %provider. Future logins use OAuth instead of your password.'
+  failed: '&cOAuth login failed. Try again or contact an administrator.'
+  mismatch: '&cThat %provider account is not the one bound to this player.'
+  already_linked: '&cThat OAuth account is already bound to another player.'
+  unbound: '&aOAuth binding removed. Use your password the next time you log in.'
+  timeout: '&cOAuth login timed out. Run /login again.'
+  login_request: '&cLog in with %provider: /login'
+  register_request: '&cRegister with %provider. Your account name is your Minecraft name: /register'
+  forced_bind: '&cThis server requires %provider. Bind it now. Your next login will use OAuth instead of your password.'
+  unbind_forbidden: '&cOAuth is required on this server, so the binding cannot be removed.'
+  admin_not_bound: '&cPlayer ''%player'' does not have an OAuth account bound.'
+  admin_unbound: '&aRemoved the OAuth binding for ''%player''.'

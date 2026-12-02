@@ -363,7 +363,61 @@ public enum MessageKey {
     DAY("time.day"),
 
     /** days */
-    DAYS("time.days");
+    DAYS("time.days"),
+
+    /** OAuth login is turned off. */
+    OAUTH_DISABLED("oauth.disabled"),
+
+    /** The OAuth client or endpoints are incomplete, or the callback server is down. */
+    OAUTH_NOT_CONFIGURED("oauth.not_configured"),
+
+    /** This account has no OAuth binding, so it still uses a password. */
+    OAUTH_NOT_BOUND("oauth.not_bound"),
+
+    /** This account is already bound to the named provider. */
+    OAUTH_ALREADY_BOUND("oauth.already_bound", "%provider"),
+
+    /** A bound account cannot log in with a password. */
+    OAUTH_USE_INSTEAD_OF_PASSWORD("oauth.use_oauth", "%provider"),
+
+    /** Open this browser link to continue. */
+    OAUTH_OPEN_LINK("oauth.open_link", "%provider", "%url"),
+
+    /** The OAuth account was bound. Later logins use OAuth. */
+    OAUTH_BIND_SUCCESS("oauth.bind_success", "%provider"),
+
+    /** The provider rejected the login or the server could not reach it. */
+    OAUTH_FAILED("oauth.failed"),
+
+    /** The OAuth account does not match the binding. */
+    OAUTH_ACCOUNT_MISMATCH("oauth.mismatch", "%provider"),
+
+    /** Another Minecraft account already uses this OAuth account. */
+    OAUTH_ALREADY_LINKED("oauth.already_linked"),
+
+    /** The binding was removed and password login works again. */
+    OAUTH_UNBOUND("oauth.unbound"),
+
+    /** The browser login was not finished in time. */
+    OAUTH_TIMEOUT("oauth.timeout"),
+
+    /** Reminder shown to a bound player who has not logged in yet. */
+    OAUTH_LOGIN_REQUEST("oauth.login_request", "%provider"),
+
+    /** Forced mode: bind after this password login. The next login uses OAuth. */
+    OAUTH_FORCED_BIND("oauth.forced_bind", "%provider"),
+
+    /** Reminder shown when OAuth registration is required. */
+    OAUTH_REGISTER_REQUEST("oauth.register_request", "%provider"),
+
+    /** Forced mode does not allow a player to remove the OAuth binding. */
+    OAUTH_UNBIND_FORBIDDEN("oauth.unbind_forbidden"),
+
+    /** Admin: the target player has no OAuth binding. */
+    OAUTH_ADMIN_NOT_BOUND("oauth.admin_not_bound", "%player"),
+
+    /** Admin: the OAuth binding was removed for the named player. */
+    OAUTH_ADMIN_UNBOUND("oauth.admin_unbound", "%player");
 
 
     private String key;

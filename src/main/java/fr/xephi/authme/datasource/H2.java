@@ -180,6 +180,11 @@ public class H2 extends AbstractSqlDataSource {
                     + " ADD COLUMN IF NOT EXISTS " + col.HAS_SESSION + " INT NOT NULL DEFAULT '0';");
             }
 
+            if (isColumnMissing(md, col.OAUTH)) {
+                st.executeUpdate("ALTER TABLE " + tableName
+                    + " ADD COLUMN IF NOT EXISTS " + col.OAUTH + " VARCHAR(255);");
+            }
+
             if (isColumnMissing(md, col.TOTP_KEY)) {
                 st.executeUpdate("ALTER TABLE " + tableName
                     + " ADD COLUMN IF NOT EXISTS " + col.TOTP_KEY + " VARCHAR(32);");
@@ -363,6 +368,38 @@ public class H2 extends AbstractSqlDataSource {
         return false;
     }
 
+    @Override
+    public boolean setOauthSubject(String user, String subject) {
+        String sql = "UPDATE " + tableName + " SET " + col.OAUTH + " = ? WHERE " + col.NAME + " = ?";
+        try (PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setString(1, subject);
+            pst.setString(2, user.toLowerCase(Locale.ROOT));
+            return pst.executeUpdate() > 0;
+        } catch (SQLException e) {
+            logSqlException(e);
+        }
+        return false;
+    }
+
+    @Override
+    public String getPlayerNameByOauthSubject(String subject) {
+        if (subject == null || subject.isEmpty()) {
+            return null;
+        }
+        String sql = "SELECT " + col.NAME + " FROM " + tableName + " WHERE " + col.OAUTH + " = ?";
+        try (PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setString(1, subject);
+            try (ResultSet rs = pst.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString(1);
+                }
+            }
+        } catch (SQLException e) {
+            logSqlException(e);
+        }
+        return null;
+    }
+
     private PlayerAuth buildAuthFromResultSet(ResultSet row) throws SQLException {
         String salt = !col.SALT.isEmpty() ? row.getString(col.SALT) : null;
 
@@ -372,6 +409,7 @@ public class H2 extends AbstractSqlDataSource {
             .realName(row.getString(col.REAL_NAME))
             .password(row.getString(col.PASSWORD), salt)
             .totpKey(row.getString(col.TOTP_KEY))
+            .oauthSubject(row.getString(col.OAUTH))
             .lastLogin(getNullableLong(row, col.LAST_LOGIN))
             .lastIp(row.getString(col.LAST_IP))
             .registrationDate(row.getLong(col.REGISTRATION_DATE))

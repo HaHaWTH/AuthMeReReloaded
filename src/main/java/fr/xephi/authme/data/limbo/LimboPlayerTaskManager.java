@@ -7,6 +7,7 @@ import fr.xephi.authme.message.MessageKey;
 import fr.xephi.authme.message.Messages;
 import fr.xephi.authme.service.BukkitService;
 import fr.xephi.authme.settings.Settings;
+import fr.xephi.authme.settings.properties.OauthSettings;
 import fr.xephi.authme.settings.properties.RegistrationSettings;
 import fr.xephi.authme.settings.properties.RestrictionSettings;
 import fr.xephi.authme.task.MessageTask;
@@ -95,6 +96,10 @@ class LimboPlayerTaskManager {
     private MessageResult getMessageKey(String name, LimboMessageType messageType) {
         if (messageType == LimboMessageType.LOG_IN) {
             return new MessageResult(MessageKey.LOGIN_MESSAGE);
+        } else if (messageType == LimboMessageType.OAUTH_LOG_IN) {
+            return new MessageResult(MessageKey.OAUTH_LOGIN_REQUEST, oauthProviderName());
+        } else if (messageType == LimboMessageType.OAUTH_REGISTER) {
+            return new MessageResult(MessageKey.OAUTH_REGISTER_REQUEST, oauthProviderName());
         } else if (messageType == LimboMessageType.TOTP_CODE) {
             return new MessageResult(MessageKey.TWO_FACTOR_CODE_REQUIRED);
         } else if (registrationCaptchaManager.isCaptchaRequired(name)) {
@@ -103,6 +108,14 @@ class LimboPlayerTaskManager {
         } else {
             return new MessageResult(MessageKey.REGISTER_MESSAGE);
         }
+    }
+
+    private String oauthProviderName() {
+        String name = settings.getProperty(OauthSettings.PROVIDER_NAME);
+        if (name == null || name.isBlank()) {
+            return "OAuth";
+        }
+        return name;
     }
 
     private static final class MessageResult {

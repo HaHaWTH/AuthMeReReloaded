@@ -309,6 +309,20 @@ public class CacheDataSource implements DataSource {
     }
 
     @Override
+    public boolean setOauthSubject(String user, String subject) {
+        boolean result = source.setOauthSubject(user, subject);
+        if (result) {
+            cachedAuths.refresh(user);
+        }
+        return result;
+    }
+
+    @Override
+    public String getPlayerNameByOauthSubject(String subject) {
+        return source.getPlayerNameByOauthSubject(subject);
+    }
+
+    @Override
     public void invalidateCache(String playerName) {
         cachedAuths.invalidate(playerName);
     }

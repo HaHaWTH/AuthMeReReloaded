@@ -12,6 +12,7 @@ import fr.xephi.authme.command.executable.authme.ForceLoginCommand;
 import fr.xephi.authme.command.executable.authme.GetEmailCommand;
 import fr.xephi.authme.command.executable.authme.GetIpCommand;
 import fr.xephi.authme.command.executable.authme.LastLoginCommand;
+import fr.xephi.authme.command.executable.authme.OauthUnbindAdminCommand;
 import fr.xephi.authme.command.executable.authme.PurgeBannedPlayersCommand;
 import fr.xephi.authme.command.executable.authme.PurgeCommand;
 import fr.xephi.authme.command.executable.authme.PurgeLastPositionCommand;
@@ -41,6 +42,11 @@ import fr.xephi.authme.command.executable.email.RecoverEmailCommand;
 import fr.xephi.authme.command.executable.email.ShowEmailCommand;
 import fr.xephi.authme.command.executable.login.LoginCommand;
 import fr.xephi.authme.command.executable.logout.LogoutCommand;
+import fr.xephi.authme.command.executable.oauth.OauthBaseCommand;
+import fr.xephi.authme.command.executable.oauth.OauthBindCommand;
+import fr.xephi.authme.command.executable.oauth.OauthLoginCommand;
+import fr.xephi.authme.command.executable.oauth.OauthRegisterCommand;
+import fr.xephi.authme.command.executable.oauth.OauthUnbindCommand;
 import fr.xephi.authme.command.executable.register.RegisterCommand;
 import fr.xephi.authme.command.executable.totp.AddTotpCommand;
 import fr.xephi.authme.command.executable.totp.ConfirmTotpCommand;
@@ -93,8 +99,9 @@ public class CommandInitializer {
             .parent(null)
             .labels("login", "l", "log")
             .description("Login command")
-            .detailedDescription("Command to log in using AuthMeReloaded.")
-            .withArgument("password", "Login password", MANDATORY)
+            .detailedDescription("Command to log in using AuthMeReloaded. "
+                + "Bound OAuth accounts omit the password.")
+            .withArgument("password", "Login password, omitted when the account uses OAuth", OPTIONAL)
             .permission(PlayerPermission.LOGIN)
             .executableCommand(LoginCommand.class)
             .register();
@@ -146,6 +153,7 @@ public class CommandInitializer {
 
         // Create totp base command
         CommandDescription totpBase = buildTotpBaseCommand();
+        CommandDescription oauthBase = buildOauthBaseCommand();
 
         // Register the base captcha command
         CommandDescription captchaBase = CommandDescription.builder()
@@ -170,7 +178,7 @@ public class CommandInitializer {
             .register();
 
         List<CommandDescription> baseCommands = ImmutableList.of(authMeBase, emailBase, loginBase, logoutBase,
-            registerBase, unregisterBase, changePasswordBase, totpBase, captchaBase, verificationBase);
+            registerBase, unregisterBase, changePasswordBase, totpBase, oauthBase, captchaBase, verificationBase);
 
         setHelpOnAllBases(baseCommands);
         commands = baseCommands;
@@ -312,6 +320,16 @@ public class CommandInitializer {
             .withArgument("player", "Player name", MANDATORY)
             .permission(AdminPermission.DISABLE_TOTP)
             .executableCommand(TotpDisableAdminCommand.class)
+            .register();
+
+        CommandDescription.builder()
+            .parent(authmeBase)
+            .labels("disableoauth", "unbindoauth")
+            .description("Remove a player's OAuth binding")
+            .detailedDescription("Remove the OAuth binding so the player can log in with a password again.")
+            .withArgument("player", "Player name", MANDATORY)
+            .permission(AdminPermission.UNBIND_OAUTH)
+            .executableCommand(OauthUnbindAdminCommand.class)
             .register();
 
         // Register the spawn command
@@ -628,6 +646,54 @@ public class CommandInitializer {
             .register();
 
         return totpBase;
+    }
+
+    private CommandDescription buildOauthBaseCommand() {
+        CommandDescription oauthBase = CommandDescription.builder()
+            .parent(null)
+            .labels("oauth")
+            .description("OAuth commands")
+            .detailedDescription("Bind an optional OAuth account, or log in with it after binding.")
+            .executableCommand(OauthBaseCommand.class)
+            .register();
+
+        CommandDescription.builder()
+            .parent(oauthBase)
+            .labels("login")
+            .description("Log in with OAuth")
+            .detailedDescription("Starts the browser login for an account that is already bound.")
+            .permission(PlayerPermission.LOGIN)
+            .executableCommand(OauthLoginCommand.class)
+            .register();
+
+        CommandDescription.builder()
+            .parent(oauthBase)
+            .labels("register", "reg")
+            .description("Register with OAuth")
+            .detailedDescription("Creates an account named after your Minecraft name and binds OAuth to it.")
+            .permission(PlayerPermission.REGISTER)
+            .executableCommand(OauthRegisterCommand.class)
+            .register();
+
+        CommandDescription.builder()
+            .parent(oauthBase)
+            .labels("bind")
+            .description("Bind an OAuth account")
+            .detailedDescription("Bind an OAuth account. Later logins for this player use OAuth instead of a password.")
+            .permission(PlayerPermission.BIND_OAUTH)
+            .executableCommand(OauthBindCommand.class)
+            .register();
+
+        CommandDescription.builder()
+            .parent(oauthBase)
+            .labels("unbind")
+            .description("Remove the OAuth binding")
+            .detailedDescription("Remove your OAuth binding and go back to password login.")
+            .permission(PlayerPermission.UNBIND_OAUTH)
+            .executableCommand(OauthUnbindCommand.class)
+            .register();
+
+        return oauthBase;
     }
 
     /**

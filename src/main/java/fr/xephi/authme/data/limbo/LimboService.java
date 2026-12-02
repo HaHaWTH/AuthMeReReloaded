@@ -2,9 +2,13 @@ package fr.xephi.authme.data.limbo;
 
 import fr.xephi.authme.ConsoleLogger;
 import fr.xephi.authme.data.limbo.persistence.LimboPersistence;
+import fr.xephi.authme.data.auth.PlayerAuth;
+import fr.xephi.authme.datasource.DataSource;
 import fr.xephi.authme.output.ConsoleLoggerFactory;
 import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.SpawnLoader;
+import fr.xephi.authme.settings.properties.OauthMode;
+import fr.xephi.authme.settings.properties.OauthSettings;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -46,6 +50,9 @@ public class LimboService {
     @Inject
     private SpawnLoader spawnLoader;
 
+    @Inject
+    private DataSource dataSource;
+
     LimboService() {
     }
 
@@ -73,14 +80,30 @@ public class LimboService {
         LimboPlayer limboPlayer = helper.merge(existingLimbo, limboFromDisk);
         limboPlayer = helper.merge(helper.createLimboPlayer(player, isRegistered, location), limboPlayer);
 
-        taskManager.registerMessageTask(player, limboPlayer,
-            isRegistered ? LimboMessageType.LOG_IN : LimboMessageType.REGISTER);
+        LimboMessageType messageType = LimboMessageType.REGISTER;
+        OauthMode oauthMode = settings.getProperty(OauthSettings.ENABLED);
+        if (!isRegistered && oauthMode == OauthMode.FORCED) {
+            messageType = LimboMessageType.OAUTH_REGISTER;
+        } else if (isRegistered && requiresOauthLogin(name, oauthMode)) {
+            messageType = LimboMessageType.OAUTH_LOG_IN;
+        } else if (isRegistered) {
+            messageType = LimboMessageType.LOG_IN;
+        }
+        taskManager.registerMessageTask(player, limboPlayer, messageType);
         taskManager.registerTimeoutTask(player, limboPlayer);
         helper.revokeLimboStates(player);
         authGroupHandler.setGroup(player, limboPlayer,
             isRegistered ? AuthGroupType.REGISTERED_UNAUTHENTICATED : AuthGroupType.UNREGISTERED);
         entries.put(name, limboPlayer);
         persistence.saveLimboPlayer(player, limboPlayer);
+    }
+
+    private boolean requiresOauthLogin(String name, OauthMode mode) {
+        if (mode != OauthMode.OPTIONAL && mode != OauthMode.FORCED) {
+            return false;
+        }
+        PlayerAuth auth = dataSource.getAuth(name);
+        return auth != null && auth.hasOauthSubject();
     }
 
     /**

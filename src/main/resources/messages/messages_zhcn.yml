@@ -179,3 +179,24 @@ login_location_fix:
 # 3rd party features: Double Login Fix
 double_login_fix:
   fix_message: '&a已修复幽灵玩家, 请重新进入'
+
+# 可选的 OAuth 登录
+oauth:
+  disabled: '&cOAuth 登录未开启'
+  not_configured: '&cOAuth 登录还没配置完成，请联系管理员'
+  not_bound: '&c这个账号没有绑定 OAuth，请使用 /login <密码>'
+  already_bound: '&c这个账号已经绑定了 %provider，请使用 OAuth 登录，不要再输入密码'
+  use_oauth: '&c这个账号已绑定 %provider，请使用 /login 或 /oauth login，不要输入密码'
+  open_link: '&a请在浏览器打开下面的链接，使用 %provider 继续： %url'
+  bind_success: '&a已绑定 %provider。之后登录不再使用密码'
+  failed: '&cOAuth 登录失败，请重试或联系管理员'
+  mismatch: '&c这次登录的 %provider 账号和已绑定的不是同一个'
+  already_linked: '&c这个 OAuth 账号已经绑定了别的游戏账号'
+  unbound: '&a已解除 OAuth 绑定，下次请使用密码登录'
+  timeout: '&cOAuth 登录超时，请重新执行 /login'
+  login_request: '&c请使用 %provider 登录：/login'
+  register_request: '&c请使用 %provider 注册，账号名就是你的游戏名：/register'
+  forced_bind: '&c本服已强制使用 %provider。请现在完成绑定。绑定后，下次登录将改为 OAuth，不再使用密码'
+  unbind_forbidden: '&c本服强制使用 OAuth，不能解除绑定'
+  admin_not_bound: '&c玩家 ''%player'' 没有绑定 OAuth 账号'
+  admin_unbound: '&a已解除 ''%player'' 的 OAuth 绑定'

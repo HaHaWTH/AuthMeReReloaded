@@ -7,6 +7,7 @@ import fr.xephi.authme.data.auth.PlayerAuth;
 import fr.xephi.authme.data.auth.PlayerCache;
 import fr.xephi.authme.data.captcha.LoginCaptchaManager;
 import fr.xephi.authme.data.limbo.LimboMessageType;
+import fr.xephi.authme.data.limbo.LimboPlayer;
 import fr.xephi.authme.data.limbo.LimboPlayerState;
 import fr.xephi.authme.data.limbo.LimboService;
 import fr.xephi.authme.datasource.DataSource;
@@ -31,6 +32,7 @@ import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.properties.DatabaseSettings;
 import fr.xephi.authme.settings.properties.EmailSettings;
 import fr.xephi.authme.settings.properties.HooksSettings;
+import fr.xephi.authme.settings.properties.OauthSettings;
 import fr.xephi.authme.settings.properties.PluginSettings;
 import fr.xephi.authme.settings.properties.RestrictionSettings;
 import fr.xephi.authme.util.InternetProtocolUtils;
@@ -101,14 +103,42 @@ public class AsynchronousLogin implements AsynchronousProcess {
      */
     public void login(Player player, String password) {
         PlayerAuth auth = getPlayerAuth(player);
-        if (auth != null && checkPlayerInfo(player, auth, password)) {
-            if (auth.getTotpKey() != null) {
-                limboService.resetMessageTask(player, LimboMessageType.TOTP_CODE);
-                limboService.getLimboPlayer(player.getName()).setState(LimboPlayerState.TOTP_REQUIRED);
-                // TODO #1141: Check if we should check limbo state before processing password
-            } else {
-                performLogin(player, auth);
+        if (auth == null) {
+            return;
+        }
+        if (isOauthLoginRequired(auth)) {
+            service.send(player, MessageKey.OAUTH_USE_INSTEAD_OF_PASSWORD, oauthProviderName());
+            return;
+        }
+        if (checkPlayerInfo(player, auth, password)) {
+            continueAfterPrimaryCheck(player, auth);
+        }
+    }
+
+    /**
+     * Continues a login that has already been authenticated by OAuth.
+     * A configured TOTP key is still required before the session is opened.
+     *
+     * @param player the player to log in
+     * @param auth the account whose OAuth subject was just verified
+     */
+    public void continueLoginAfterOauth(Player player, PlayerAuth auth) {
+        continueAfterPrimaryCheck(player, auth);
+    }
+
+    private void continueAfterPrimaryCheck(Player player, PlayerAuth auth) {
+        LimboPlayer limbo = limboService.getLimboPlayer(player.getName());
+        if (auth.getTotpKey() != null) {
+            if (limbo == null) {
+                logger.warning("TOTP required for " + player.getName()
+                    + " but no limbo player found; login aborted.");
+                return;
             }
+            limboService.resetMessageTask(player, LimboMessageType.TOTP_CODE);
+            limbo.setState(LimboPlayerState.TOTP_REQUIRED);
+            // TODO #1141: Check if we should check limbo state before processing password
+        } else {
+            performLogin(player, auth);
         }
     }
 
@@ -145,6 +175,18 @@ public class AsynchronousLogin implements AsynchronousProcess {
      * @return the PlayerAuth object, or {@code null} if the player doesn't exist or may not log in
      *         (e.g. because he is already logged in)
      */
+    private boolean isOauthLoginRequired(PlayerAuth auth) {
+        return service.getProperty(OauthSettings.ENABLED).isEnabled() && auth.hasOauthSubject();
+    }
+
+    private String oauthProviderName() {
+        String name = service.getProperty(OauthSettings.PROVIDER_NAME);
+        if (name == null || name.isBlank()) {
+            return "OAuth";
+        }
+        return name;
+    }
+
     private PlayerAuth getPlayerAuth(Player player) {
         return getPlayerAuth(player, false);
     }

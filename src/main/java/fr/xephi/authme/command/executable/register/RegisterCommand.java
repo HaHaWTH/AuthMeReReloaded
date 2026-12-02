@@ -18,6 +18,7 @@ import fr.xephi.authme.security.HashAlgorithm;
 import fr.xephi.authme.service.BukkitService;
 import fr.xephi.authme.service.CommonService;
 import fr.xephi.authme.service.ValidationService;
+import fr.xephi.authme.service.oauth.OauthService;
 import fr.xephi.authme.settings.properties.EmailSettings;
 import fr.xephi.authme.settings.properties.RegistrationSettings;
 import fr.xephi.authme.settings.properties.SecuritySettings;
@@ -60,13 +61,22 @@ public class RegisterCommand extends PlayerCommand {
     @Inject
     private RegistrationCaptchaManager registrationCaptchaManager;
 
+    @Inject
+    private OauthService oauthService;
+
     @Override
     public void runCommand(Player player, List<String> arguments) {
         if (!isCaptchaFulfilled(player)) {
             return; // isCaptchaFulfilled handles informing the player on failure
         }
 
-        if (commonService.getProperty(SecuritySettings.PASSWORD_HASH) == HashAlgorithm.TWO_FACTOR) {
+        boolean twoFactor = commonService.getProperty(SecuritySettings.PASSWORD_HASH) == HashAlgorithm.TWO_FACTOR;
+        if (oauthService.isForced() || (oauthService.isEnabled() && arguments.isEmpty() && !twoFactor)) {
+            oauthService.beginRegister(player);
+            return;
+        }
+
+        if (twoFactor) {
             //for two factor auth we don't need to check the usage
             management.performRegister(RegistrationMethod.TWO_FACTOR_REGISTRATION,
                 TwoFactorRegisterParams.of(player));

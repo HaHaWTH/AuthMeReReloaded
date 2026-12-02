@@ -21,6 +21,7 @@ import fr.xephi.authme.listener.BlockListener;
 import fr.xephi.authme.listener.DoubleLoginFixListener;
 import fr.xephi.authme.listener.EntityListener;
 import fr.xephi.authme.listener.LoginLocationFixListener;
+import fr.xephi.authme.listener.OauthForcedBindListener;
 import fr.xephi.authme.listener.PlayerListener;
 import fr.xephi.authme.listener.PlayerListener111;
 import fr.xephi.authme.listener.PlayerListener19;
@@ -34,6 +35,7 @@ import fr.xephi.authme.security.crypts.Sha256;
 import fr.xephi.authme.service.BackupService;
 import fr.xephi.authme.service.BukkitService;
 import fr.xephi.authme.service.MigrationService;
+import fr.xephi.authme.service.oauth.OauthService;
 import fr.xephi.authme.service.bungeecord.BungeeReceiver;
 import fr.xephi.authme.service.velocity.VelocityReceiver;
 import fr.xephi.authme.service.yaml.YamlParseException;
@@ -303,6 +305,7 @@ public class AuthMe extends JavaPlugin {
         // Trigger instantiation (class not used elsewhere)
         injector.getSingleton(BungeeReceiver.class);
         injector.getSingleton(VelocityReceiver.class);
+        injector.getSingleton(OauthService.class);
 
         // Trigger construction of API classes; they will keep track of the singleton
         injector.getSingleton(AuthMeApi.class);
@@ -322,6 +325,7 @@ public class AuthMe extends JavaPlugin {
         pluginManager.registerEvents(injector.getSingleton(BlockListener.class), this);
         pluginManager.registerEvents(injector.getSingleton(EntityListener.class), this);
         pluginManager.registerEvents(injector.getSingleton(ServerListener.class), this);
+        pluginManager.registerEvents(injector.getSingleton(OauthForcedBindListener.class), this);
 
 
         // Try to register 1.8+ player listeners
@@ -398,6 +402,13 @@ public class AuthMe extends JavaPlugin {
         // Do backup on stop if enabled
         if (backupService != null) {
             backupService.doBackup(BackupService.BackupCause.STOP);
+        }
+
+        if (injector != null) {
+            OauthService oauthService = injector.getIfAvailable(OauthService.class);
+            if (oauthService != null) {
+                oauthService.stop();
+            }
         }
 
         // Wait for tasks and close data source

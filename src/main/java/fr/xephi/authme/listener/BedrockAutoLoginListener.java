@@ -6,6 +6,7 @@ import fr.xephi.authme.api.v3.AuthMeApi;
 import fr.xephi.authme.message.MessageKey;
 import fr.xephi.authme.message.Messages;
 import fr.xephi.authme.service.BukkitService;
+import fr.xephi.authme.service.oauth.OauthService;
 import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.properties.HooksSettings;
 import fr.xephi.authme.settings.properties.SecuritySettings;
@@ -32,6 +33,9 @@ public class BedrockAutoLoginListener implements Listener {
     @Inject
     private Settings settings;
 
+    @Inject
+    private OauthService oauthService;
+
     public BedrockAutoLoginListener() {
     }
 
@@ -46,6 +50,9 @@ public class BedrockAutoLoginListener implements Listener {
         UUID uuid = event.getPlayer().getUniqueId();
         bukkitService.runTaskLater(player, () -> {
             if (isBedrockPlayer(uuid) && !authmeApi.isAuthenticated(player) && authmeApi.isRegistered(name)) {
+                if (oauthService.isLoginRequired(name)) {
+                    return;
+                }
                 authmeApi.forceLogin(player, true);
                 messages.send(player, MessageKey.BEDROCK_AUTO_LOGGED_IN);
             }

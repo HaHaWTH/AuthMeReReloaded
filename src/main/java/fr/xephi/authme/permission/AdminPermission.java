@@ -56,6 +56,11 @@ public enum AdminPermission implements PermissionNode {
     DISABLE_TOTP("authme.admin.totpdisable"),
 
     /**
+     * Administrator command to remove a player's OAuth binding.
+     */
+    UNBIND_OAUTH("authme.admin.oauthunbind"),
+
+    /**
      * Administrator command to get the last known IP of a user.
      */
     GET_IP("authme.admin.getip"),

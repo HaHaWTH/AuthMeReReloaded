@@ -6,6 +6,10 @@ public enum LimboMessageType {
 
     LOG_IN,
 
+    OAUTH_LOG_IN,
+
+    OAUTH_REGISTER,
+
     TOTP_CODE
 
 }

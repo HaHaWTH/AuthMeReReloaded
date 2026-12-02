@@ -30,6 +30,7 @@ public class PlayerAuth {
     private String realName;
     private HashedPassword password;
     private String totpKey;
+    private String oauthSubject;
     private String email;
     private String lastIp;
     private int groupId;
@@ -173,6 +174,21 @@ public class PlayerAuth {
         this.totpKey = totpKey;
     }
 
+    public String getOauthSubject() {
+        return oauthSubject;
+    }
+
+    public void setOauthSubject(String oauthSubject) {
+        this.oauthSubject = oauthSubject;
+    }
+
+    /**
+     * @return true when an OAuth account id is stored for this player
+     */
+    public boolean hasOauthSubject() {
+        return oauthSubject != null && !oauthSubject.isEmpty();
+    }
+
     public UUID getUuid() {
         return uuid;
     }
@@ -218,6 +234,7 @@ public class PlayerAuth {
         private String realName;
         private HashedPassword password;
         private String totpKey;
+        private String oauthSubject;
         private String lastIp;
         private String email;
         private int groupId = -1;
@@ -244,6 +261,7 @@ public class PlayerAuth {
             auth.realName = Optional.ofNullable(realName).orElse("Player");
             auth.password = Optional.ofNullable(password).orElse(new HashedPassword(""));
             auth.totpKey = totpKey;
+            auth.oauthSubject = oauthSubject;
             auth.email = DB_EMAIL_DEFAULT.equals(email) ? null : email;
             auth.lastIp = lastIp; // Don't check against default value 127.0.0.1 as it may be a legit value
             auth.groupId = groupId;
@@ -286,6 +304,11 @@ public class PlayerAuth {
 
         public Builder totpKey(String totpKey) {
             this.totpKey = totpKey;
+            return this;
+        }
+
+        public Builder oauthSubject(String oauthSubject) {
+            this.oauthSubject = oauthSubject;
             return this;
         }
 

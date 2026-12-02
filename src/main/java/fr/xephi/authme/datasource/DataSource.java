@@ -262,6 +262,23 @@ public interface DataSource extends Reloadable {
     }
 
     /**
+     * Stores the OAuth account id for a player, or clears it when {@code subject} is null.
+     *
+     * @param user the player name
+     * @param subject the provider account id, or null to remove it
+     * @return true when the row was updated
+     */
+    boolean setOauthSubject(String user, String subject);
+
+    /**
+     * Returns the player name already bound to the given OAuth account id.
+     *
+     * @param subject the provider account id
+     * @return the lowercase player name, or null when nobody is bound to it
+     */
+    String getPlayerNameByOauthSubject(String subject);
+
+    /**
      * Reload the data source.
      */
     @Override

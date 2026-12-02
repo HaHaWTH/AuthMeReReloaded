@@ -15,6 +15,7 @@ import fr.xephi.authme.service.CommonService;
 import fr.xephi.authme.service.PluginHookService;
 import fr.xephi.authme.service.SessionService;
 import fr.xephi.authme.service.ValidationService;
+import fr.xephi.authme.service.oauth.OauthService;
 import fr.xephi.authme.service.bungeecord.BungeeSender;
 import fr.xephi.authme.service.bungeecord.MessageType;
 import fr.xephi.authme.service.velocity.VMessageType;
@@ -85,6 +86,9 @@ public class AsynchronousJoin implements AsynchronousProcess {
     @Inject
     private ProxySessionManager proxySessionManager;
 
+    @Inject
+    private OauthService oauthService;
+
     AsynchronousJoin() {
     }
 
@@ -121,8 +125,9 @@ public class AsynchronousJoin implements AsynchronousProcess {
         }
 
         boolean isAuthAvailable = database.isAuthAvailable(name);
+        boolean oauthLogin = oauthService.isLoginRequired(name);
 
-        if (isAuthAvailable) {
+        if (isAuthAvailable && !oauthLogin) {
             // Protect inventory
             if (service.getProperty(PROTECT_INVENTORY_BEFORE_LOGIN)) {
                 ProtectInventoryEvent ev = bukkitService.createAndCallEvent(
@@ -155,7 +160,7 @@ public class AsynchronousJoin implements AsynchronousProcess {
                     + "as present in autologin queue.");
                 return;
             }
-        } else if (!service.getProperty(RegistrationSettings.FORCE)) {
+        } else if (!isAuthAvailable && !service.getProperty(RegistrationSettings.FORCE) && !oauthService.isForced()) {
 
             // Skip if registration is optional
 
